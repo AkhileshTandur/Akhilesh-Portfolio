@@ -13,18 +13,35 @@ const projects=[
 {key:'warehouse',title:'Monetization Analytics Warehouse',category:'data',label:'Analytics engineering',desc:'Dimensional data models for engagement, ad revenue, and experiment attribution with reproducible local validation.',tags:['dbt','DuckDB','Snowflake','Airflow'],metric:'Revenue reconciliation & grain tests',url:base+'Large-Scale-Monetization-Data-Warehouse-and-A-B-Testing-Attribution-Model',visual:['Events','Staging','Marts','Tests'],vlabel:'INCREMENTAL MODELS / EXPERIMENTS',detail:'An analytics engineering project modeling user engagement, advertising revenue, and multi-variant experiment attribution.',features:['Typed staging models and incremental facts and marts.','Automated schema, null, duplicate grain and revenue reconciliation tests.','Local DuckDB pipeline with a Snowflake target template and Airflow orchestration example.'],evidence:'Local DuckDB is the documented source of truth for automated validation.',limit:'Snowflake deployment is a target template; no production-scale warehouse claim is made.',source:'README.md'}
 ];
 
-const order=['pgflight','signal','tracer','sandbox','publisher','ads','features','crypto','dpms','omni','warehouse'];
+const order=['pgflight','signal','publisher','tracer','sandbox','ads','features','crypto','dpms','omni','warehouse'];
 projects.sort((a,b)=>order.indexOf(a.key)-order.indexOf(b.key));
 const grid=document.querySelector('#project-grid'),query=document.querySelector('#project-search'),resultCount=document.querySelector('#result-count');
 const adProjects=new Set(['signal','publisher','ads','features','warehouse']);
 let selectedFilter='all';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const projectClass=p=>p.key==='signal'||p.key==='publisher'?'ad':p.category;
-const symbols=['▱','◈','▥','✓'];
+const featured=new Set(['pgflight','signal','publisher']);
+const statData={
+ pgflight:{value:'20/20',label:'Local primary-failure trials passed',extra:'2,856 acknowledged rows retained · 28.635 s worst write recovery',note:'Local Docker Compose benchmark',points:20},
+ signal:{value:'16',label:'Seeded metadata-mismatch cases',extra:'VAST wrapper resolution · declared codec and dimensions',note:'Simulated device profiles'},
+ publisher:{value:'270k',label:'Events in the default synthetic dataset',extra:'90 days · fill, eCPM, forecasting and price-floor simulation',note:'Synthetic event generator'},
+ tracer:{value:'200/200',label:'Spans accepted in a local JSON test',extra:'~227 spans/s · 22.8 ms p99 request latency',note:'Normalized JSON input, not OTLP throughput'},
+ ads:{value:'1 s',label:'Default tumbling event-time window',extra:'10 s checkpoint interval · Delta Lake sink',note:'Configured window, not end-to-end latency'},
+ sandbox:{value:'32/32',label:'Local scripted episodes passed',extra:'Four workers · about 1.01 s',note:'Synthetic, deterministic scenarios'}
+};
 function diagram(p,hero=false){
-  return '<div class="'+(hero?'lab-flow':'diagram')+'" aria-label="Conceptual architecture: '+esc(p.visual.join(' to '))+'">'+p.visual.map((v,i)=>'<div class="'+(hero?'lab-node':'node')+'"><b aria-hidden="true">'+symbols[i]+'</b>'+esc(v)+'</div>').join('')+'</div>'
+  return '<div class="'+(hero?'lab-flow':'diagram')+'" aria-label="Conceptual architecture: '+esc(p.visual.join(' to '))+'">'+p.visual.map((v,i)=>'<div class="flow-step"><span class="step-text">'+esc(v)+'</span>'+ (i<p.visual.length-1?'<span class="flow-arrow" aria-hidden="true">→</span>':'')+'</div>').join('')+'</div>'
 }
-function card(p){return '<article class="project"><div class="visual '+projectClass(p)+'" aria-hidden="true">'+diagram(p)+'<span class="visual-label">'+esc(p.vlabel)+'</span></div><div class="card-content"><span class="category '+projectClass(p)+'">'+esc(p.label)+'</span><h3>'+esc(p.title)+'</h3><p>'+esc(p.desc)+'</p><div class="tags">'+p.tags.map(t=>'<span>'+esc(t)+'</span>').join('')+'</div><div class="metric">'+esc(p.metric)+'</div><div class="card-actions"><button class="detail-btn" data-key="'+p.key+'" aria-label="View case study: '+esc(p.title)+'">Case study</button><a class="repo" href="'+p.url+'" target="_blank" rel="noopener">Repository ↗</a></div></div></article>'}
+function statPanel(p,hero=false){
+ const d=statData[p.key];
+ if(!d)return '';
+ const marks=d.points&&hero?'<div class="trial-marks" role="img" aria-label="20 of 20 documented trials passed">'+Array.from({length:d.points},()=>'<span></span>').join('')+'</div>':'';
+ return '<div class="'+(hero?'lab-stat':'card-stat')+'"><div class="stat-main"><strong>'+esc(d.value)+'</strong><span>'+esc(d.label)+'</span></div>'+marks+(hero?'<p class="stat-extra">'+esc(d.extra)+'</p>':'')+'<small>'+esc(d.note)+'</small></div>';
+}
+function card(p){
+ const isFeatured=featured.has(p.key);
+ return '<article class="project '+(isFeatured?'featured-project':'')+'"><div class="card-content"><div class="card-heading"><span class="category '+projectClass(p)+'">'+esc(p.label)+'</span><a class="repo-icon" href="'+p.url+'" target="_blank" rel="noopener" aria-label="Repository: '+esc(p.title)+'">↗</a></div><h3>'+esc(p.title)+'</h3><p>'+esc(p.desc)+'</p>'+ (isFeatured?statPanel(p):'<div class="metric">'+esc(p.metric)+'</div>') +'<div class="tags">'+p.tags.map(t=>'<span>'+esc(t)+'</span>').join('')+'</div><div class="card-actions"><button class="detail-btn" data-key="'+p.key+'" aria-label="View case study: '+esc(p.title)+'">Read case study <span aria-hidden="true">→</span></button><a class="repo" href="'+p.url+'" target="_blank" rel="noopener">Source code ↗</a></div></div></article>'
+}
 function render(){const terms=query.value.trim().toLowerCase().split(/\s+/).filter(Boolean);const visible=projects.filter(p=>(selectedFilter==='all'||selectedFilter===p.category||selectedFilter==='adtech'&&adProjects.has(p.key))&&terms.every(t=>[p.title,p.desc,p.label,...p.tags].join(' ').toLowerCase().includes(t)));resultCount.textContent=visible.length+' of '+projects.length+' projects';grid.dataset.featured=String(selectedFilter==='all'&&!terms.length);grid.innerHTML=visible.length?visible.map(card).join(''):'<div class="empty">No projects match your search.<br><button data-clear>Clear filters</button></div>';}
 function setFilter(filter){selectedFilter=filter;document.querySelectorAll('.filter').forEach(b=>{const active=b.dataset.filter===filter;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))});render();}
 query.addEventListener('input',render);document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>setFilter(b.dataset.filter)));
@@ -34,7 +51,11 @@ function showDetail(key){const p=projects.find(x=>x.key===key);if(!p)return;body
 document.addEventListener('click',e=>{const b=e.target.closest('[data-key]');if(b)showDetail(b.dataset.key)});
 document.querySelector('.close').addEventListener('click',()=>dialog.close());dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
 const lab=document.querySelector('#lab-content');
-function showLab(key){const p=projects.find(x=>x.key===key);if(!p)return;document.querySelectorAll('.lab-tab').forEach(t=>{const active=t.dataset.project===key;t.classList.toggle('active',active);t.setAttribute('aria-pressed',String(active))});lab.innerHTML='<div class="lab-body"><div class="lab-title"><div><span class="lab-label">'+esc(p.label)+'</span><h2>'+esc(p.title)+'</h2></div></div><p>'+esc(p.desc)+'</p>'+diagram(p,true)+'<div class="lab-result"><div><small>Repository evidence</small><b>'+esc(p.metric)+'</b></div><button class="lab-open" data-key="'+p.key+'">Explore system ↗</button></div></div>';}
+function showLab(key){
+ const p=projects.find(x=>x.key===key);if(!p)return;
+ document.querySelectorAll('.lab-tab').forEach(t=>{const active=t.dataset.project===key;t.classList.toggle('active',active);t.setAttribute('aria-pressed',String(active))});
+ lab.innerHTML='<div class="lab-body"><div class="lab-title"><span class="lab-label">'+esc(p.label)+'</span><h2>'+esc(p.title)+'</h2></div><p class="lab-desc">'+esc(p.desc)+'</p>'+statPanel(p,true)+'<div class="architecture"><span>Conceptual architecture</span>'+diagram(p,true)+'</div><div class="lab-result"><button class="lab-open" data-key="'+p.key+'">Read case study <span aria-hidden="true">→</span></button><a href="'+p.url+'/blob/main/'+p.source+'" target="_blank" rel="noopener">View evidence ↗</a></div></div>';
+}
 document.querySelectorAll('.lab-tab').forEach(b=>b.addEventListener('click',()=>showLab(b.dataset.project)));
 const menu=document.querySelector('.menu'),nav=document.querySelector('.nav nav');menu.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open))});nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false')}));
 render();showLab('pgflight');
