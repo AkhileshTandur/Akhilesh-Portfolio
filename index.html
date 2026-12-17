@@ -44,6 +44,11 @@ dialog{width:min(760px,calc(100% - 22px));max-height:91vh;border:1px solid #ceca
 .trial-label{display:flex;justify-content:space-between;gap:5px;color:#b8c1b4;font-size:11px;line-height:1.35}.trial-marks{height:37px;align-items:end;gap:3px;border-bottom:1px solid #82917a80;margin-top:-8px}.trial-marks i{background:#a7c4ad;display:block;min-width:0}
 
 .archive-shortcut{display:inline-block;font-size:14px;font-weight:600;color:#725a39;border-bottom:1px solid #ac9a7e;margin-top:14px;line-height:1.5;letter-spacing:0}
+
+.experience-outcome{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;margin-top:18px}
+.experience-outcome>strong{font:400 clamp(30px,3.7vw,48px)/1.15 var(--serif);letter-spacing:-.055em;color:#75613e}
+.experience-outcome>span{max-width:260px;font-size:13px;line-height:1.4;color:var(--muted)}
+@media(max-width:470px){.experience-outcome{gap:7px 13px;align-items:flex-start;flex-direction:column}}
 </style>
 </head>
 <body>
@@ -117,8 +122,8 @@ dialog{width:min(760px,calc(100% - 22px));max-height:91vh;border:1px solid #ceca
  </div>
 </section>
 <section id="experience" class="shell resume reveal"><header><p class="kicker">Professional background</p><h2>Experience.</h2></header>
- <div class="experience-row"><span>2026</span><div><h3>Syntar AI</h3><strong>Software Engineering Intern</strong><ul class="experience-points"><li>Defined per-service architecture constraints and typed API contracts for AI coding agents to prevent incompatible changes across services.</li><li>Implemented a GitHub Actions regression gate with Pytest and Jest, running 40+ contract and edge-case checks on each pull request before merge.</li><li>Built Python-based retrieval and agentic workflows with LLM APIs; investigated failed agent tasks and refined acceptance criteria to improve repeatability.</li></ul></div></div>
- <div class="experience-row"><span>2022 – 2024</span><div><h3>Maxsys Technology</h3><strong>Software Systems Engineer</strong><ul class="experience-points"><li>Built backend data-management services and REST APIs with schema validation, SQL integrity checks and modular service interfaces.</li><li>Traced p95 API latency regressions to lock contention and N+1 database queries; batched queries and tuned connection pooling to reduce latency from 380 ms to 165 ms.</li><li>Automated unit and integration tests in CI/CD and containerized staging deployments on AWS using GitHub Actions.</li></ul></div></div>
+ <div class="experience-row"><span>2026</span><div><h3>Syntar AI</h3><strong>Software Engineering Intern</strong><p>Engineered agentic workflows and automated verification infrastructure, focusing on typed API contracts, regression testing, and reliable LLM integrations.</p><div class="experience-outcome"><strong>40+</strong><span>Automated contract and edge-case checks per pull request</span></div></div></div>
+ <div class="experience-row"><span>2022 – 2024</span><div><h3>Maxsys Technology</h3><strong>Software Systems Engineer</strong><p>Developed backend services and optimized database performance through query batching, connection pooling, and automated release validation.</p><div class="experience-outcome"><strong>380 → 165 ms</strong><span>p95 API latency</span></div></div></div>
 </section>
 <section id="expertise" class="expertise"><div class="shell reveal"><header class="section-heading"><p class="kicker">Technical expertise</p><h2>Engineering toolkit.</h2></header><div class="expertise-grid">
  <article><h3>Backend &amp; software engineering</h3><p>Python · Go · Java · C/C++ · SQL · JavaScript · FastAPI · REST APIs · gRPC</p></article>
